@@ -5,6 +5,7 @@ export async function fetchSite(input: string) {
   const start = await safeGet(input);
   const api = new URL("https://api.context.dev/v1/web/scrape/html");
   api.searchParams.set("url", start.url);
+  api.searchParams.set("maxAgeMs", "0");
   const res = await fetch(api, { headers: { Authorization: `Bearer ${process.env.CONTEXT_DEV_API_KEY}` }, signal: AbortSignal.timeout(30000) });
   if (!res.ok) throw new Error(`Context.dev failed: ${res.status}`);
   const { html } = (await res.json()) as { html: string };
