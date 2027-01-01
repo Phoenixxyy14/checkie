@@ -1,69 +1,86 @@
-import Image from "next/image";
+"use client";
+import { useEffect, useState } from "react";
+
+type F = { title: string; why: string; where: string | null; fix?: string; severity?: string };
+type Report = { domain: string; grade: string; top: F | null; verified: boolean; paid: boolean; failed: string[]; locked: number; count: number;
+  token: string | null; findings: F[] | null; clean: string[] | null; previous: { grade: string; findings: F[] } | null };
+
+const btn = "rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50";
 
 export default function Home() {
+  const [url, setUrl] = useState("");
+  const [ids, setIds] = useState<{ id: string; key: string } | null>(null);
+  const [r, setR] = useState<Report | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+
+  async function load(id: string, key: string) {
+    const data = await (await fetch(`/api/report?id=${id}&key=${key}`)).json();
+    if (data.error) return setMsg(data.error);
+    setIds({ id, key }); setR(data);
+    history.replaceState(null, "", `/?id=${id}&key=${key}`);
+  }
+
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const id = q.get("id"), key = q.get("key");
+    if (!id || !key) return;
+    if (q.get("paid")) {
+      setMsg("Confirming payment. Refresh in a few seconds if the report is still locked.");
+      setTimeout(() => load(id, key), 4000);
+    }
+    load(id, key);
+  }, []);
+
+  async function post(path: string, body: object) {
+    setBusy(true); setMsg("");
+    try {
+      const data = await (await fetch(path, { method: "POST", body: JSON.stringify(body) })).json();
+      if (data.error) setMsg(data.error);
+      else if (data.redirect) location.href = data.redirect;
+      else await load(data.id, data.key);
+    } catch { setMsg("Request failed. Try again."); }
+    setBusy(false);
+  }
+  const act = (action: string) => post("/api/act", { action, ...ids });
+  const fixed = r?.previous?.findings.filter((o) => !r.findings?.some((n) => n.title === o.title)) ?? [];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="mx-auto max-w-2xl space-y-4 p-6">
+      <h1 className="text-3xl font-bold">What is your site exposing?</h1>
+      <p>Free check of public code, mail setup and blocklists. It is not a penetration test.</p>
+      <div className="flex gap-2">
+        <input className="flex-1 rounded border px-3 py-2" placeholder="yoursite.com" value={url} onChange={(e) => setUrl(e.target.value)} />
+        <button className={btn} disabled={busy || !url} onClick={() => post("/api/scan", { url })}>Scan</button>
+      </div>
+      {busy && <p>Working. This can take up to a minute.</p>}
+      {msg && <p role="status">{msg}</p>}
+      {r && (
+        <section className="space-y-3 break-words">
+          <h2 className="text-2xl font-bold">{r.domain}: grade {r.grade}{r.verified ? "" : " (provisional)"}</h2>
+          {r.previous && <p>Previous grade: {r.previous.grade}. Fixed since then: {fixed.length ? fixed.map((f) => f.title).join("; ") : "nothing yet"}.</p>}
+          {r.failed.length > 0 && <p>Could not check: {r.failed.join(", ")}</p>}
+          {!r.paid && (r.top ? <div className="rounded border p-3"><b>{r.top.title}</b><p>{r.top.why}</p>{r.top.where && <p>Where: {r.top.where}</p>}</div> : <p>No issues found by the checks that ran.</p>)}
+          {!r.paid && r.locked > 0 && <p>🔒 {r.locked} more finding(s) locked</p>}
+          {!r.verified && (
+            <div className="space-y-2 rounded border p-3">
+              <p><b>Own this site?</b> Verify for free to run the file and admin page checks and see where the top issue is. Add this inside your homepage &lt;head&gt;, deploy, then verify:</p>
+              <code className="block">{`<meta name="scan-verify" content="${r.token}">`}</code>
+              <p>Or put only the code {r.token} in /.well-known/scan-verify.txt</p>
+              <button className={btn} disabled={busy} onClick={() => act("verify")}>Verify</button>
+            </div>
+          )}
+          {r.verified && !r.paid && r.count > 0 && <button className={btn} disabled={busy} onClick={() => act("checkout")}>Unlock every finding and fix: $19</button>}
+          {r.paid && (
+            <>
+              <p>Bookmark this page. The link is your report, so keep it private.</p>
+              {r.findings?.map((f, i) => <div key={i} className="rounded border p-3"><b>{f.severity?.toUpperCase()}: {f.title}</b><p>Where: {f.where}</p><p>{f.why}</p><p><b>Fix:</b> {f.fix}</p></div>)}
+              <p>Came back clean: {r.clean?.join(", ") || "none"}</p>
+              <button className={btn} disabled={busy} onClick={() => act("rescan")}>Re-check</button>
+            </>
+          )}
+        </section>
+      )}
+    </main>
   );
 }
