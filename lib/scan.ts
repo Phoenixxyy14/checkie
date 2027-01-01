@@ -2,6 +2,7 @@ import "server-only";
 import { fetchSite } from "./fetch-site";
 import { safeGet } from "./safe-url";
 import * as c from "./checks";
+import { deepJobs } from "./deep";
 
 export async function runScan(input: string, deep: boolean) {
   const site = await fetchSite(input);
@@ -10,6 +11,7 @@ export async function runScan(input: string, deep: boolean) {
     ["Mail spoofing protection", c.mail(new URL(site.url).hostname)],
     ["Public blocklist", c.blocklist(site.url)],
   ];
+  if (deep) jobs.push(...deepJobs(site));
   if (deep) jobs.push(["Exposed files", c.exposedFiles(site.url)], ["Open admin pages", c.adminPages(site.url)]);
   const results = await Promise.allSettled(jobs.map((j) => j[1]));
   const findings: c.Finding[] = [], clean: string[] = [], failed: string[] = [];

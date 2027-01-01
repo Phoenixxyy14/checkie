@@ -19,7 +19,7 @@ export function cleanUrl(input: string): URL {
   return url;
 }
 
-function safeLookup(hostname: string, options: any, callback: any) {
+export function safeLookup(hostname: string, options: any, callback: any) {
   dns.lookup(hostname, { all: true }, (err, list) => {
     if (err) return callback(err);
     if (!list.length || list.some((a) => !isPublic(a.address))) return callback(new Error("Blocked address"));

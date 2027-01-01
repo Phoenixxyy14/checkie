@@ -1,1 +1,0 @@
-window.testKey = "AKIAIOSFODNN7EXAMPLE";

@@ -58,14 +58,25 @@ export async function mail(host: string): Promise<Finding[]> {
 }
 
 export async function blocklist(url: string): Promise<Finding[]> {
+  const host = new URL(url).hostname;
+  const ask = async (server: string) => {
+    const r = new dns.Resolver({ timeout: 5000 });
+    r.setServers([server]);
+    try { return await r.resolve4(host); }
+    catch (e) { if ((e as NodeJS.ErrnoException).code === "ENOTFOUND") return []; throw e; }
+  };
+  const [normal, cloudflare, quad9] = await Promise.all([ask("1.1.1.1"), ask("1.1.1.2"), ask("9.9.9.9")]);
+  const by = [cloudflare.includes("0.0.0.0") && "Cloudflare", normal.length > 0 && !quad9.length && "Quad9"].filter(Boolean);
   const key = process.env.WEBRISK_API_KEY;
-  if (!key) throw new Error("No Web Risk key");
-  const q = new URLSearchParams({ uri: url, key });
-  for (const t of ["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE"]) q.append("threatTypes", t);
-  const res = await fetch(`https://webrisk.googleapis.com/v1/uris:search?${q}`, { signal: AbortSignal.timeout(10000) });
-  if (!res.ok) throw new Error("Web Risk failed");
-  return (await res.json()).threat ? [{ check: "blocklist", severity: "critical", title: "Your site is on a Google threat list",
-    where: url, why: "Browsers and tools may warn visitors away.", fix: "Remove any malicious content, then request a review through Google Search Console." }] : [];
+  if (key) {
+    const q = new URLSearchParams({ uri: url, key });
+    for (const t of ["MALWARE", "SOCIAL_ENGINEERING", "UNWANTED_SOFTWARE"]) q.append("threatTypes", t);
+    const res = await fetch("https://webrisk.googleapis.com/v1/uris:search?" + q);
+    if (!res.ok) throw new Error("Web Risk failed");
+    if ((await res.json()).threat) by.push("Google");
+  }
+  return by.length ? [{ check: "blocklist", severity: "critical", title: "Your domain is blocked as a threat by " + by.join(", "),
+    where: host, why: "Some visitors cannot reach your site.", fix: "Remove malicious content, then ask each listed provider to review your domain." }] : [];
 }
 
 // Only run these after ownership is verified. File contents are never saved.
