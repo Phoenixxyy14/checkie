@@ -3,7 +3,7 @@ import "./globals.css";
 export const metadata = {
   title: "Site scanner",
   description: "Check what your site is exposing.",
-  other: { "scan-verify": "7822da52371a44fcbe2ad0f08c359c5b" },
+  other: { "scan-verify": "5ccf32fdbaab4abcab9cf96d46fca9bc" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
