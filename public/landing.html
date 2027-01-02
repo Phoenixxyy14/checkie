@@ -811,11 +811,15 @@
       }
     }
   </style>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&family=Press+Start+2P&display=swap" rel="stylesheet">
-<meta name="scan-verify" content="c169b2f9e06b13ee5e5ee044c99b6b65">
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&family=Press+Start+2P&display=swap"
+    rel="stylesheet">
+  <meta name="scan-verify" content="4bfb14be100a90ee4a4d4c3fe9271c70">
 </head>
 
 <body>
+  <div id="founding"
+    style="background:#111;color:#fff;text-align:center;padding:10px 16px;font-size:14px;font-weight:600">Founding
+    price: $21 for the first 10 founders only. The price goes up after.</div>
   <header>
     <a class="brand" href="#top"><span class="mini"></span> Checkie</a>
     <nav>
@@ -924,7 +928,7 @@
         </article>
         <article>
           <h3>The full report tells you how to fix it</h3>
-          <p>Every finding is ranked, with where it was found, why it matters, and a plain-English fix. $29, paid once.
+          <p>Every finding is ranked, with where it was found, why it matters, and a plain-English fix. $21, paid once.
           </p>
         </article>
       </div>
@@ -1000,7 +1004,7 @@
     <hr class="rule" />
 
     <section class="block" id="pricing">
-      <h2>Free grade. Full report for $29.</h2>
+      <h2>Free grade. Full report for $21.</h2>
       <div class="price">
         <article>
           <h3>Free check</h3>
@@ -1014,7 +1018,7 @@
         </article>
         <article>
           <h3>Launch Report</h3>
-          <div class="amt">$29 <span style="font-size:16px;color:#666">once</span></div>
+          <div class="amt">$21 <span style="font-size:16px;color:#666">once</span></div>
           <ul>
             <li>Every finding, ranked by urgency</li>
             <li>Where it was found, and why it matters</li>
@@ -1051,7 +1055,7 @@
         <p>No. Paste a URL and run the free check.</p>
       </details>
       <details>
-        <summary>What does the $29 report include?</summary>
+        <summary>What does the $21 report include?</summary>
         <p>Every finding ranked by urgency, where it was found, why it matters, the fix, what came back clean, and a
           re-check.</p>
       </details>
@@ -1096,7 +1100,7 @@
         <p>Fix this first: your homepage code includes what looks like an API key.</p>
         <p>Why it matters: anyone who opens your page can read it.</p>
         <div class="locked">3 more findings are in the full report.</div>
-        <p style="margin-top:16px"><button class="btn" type="button">Unlock the full report for $29</button></p>
+        <p style="margin-top:16px"><button class="btn" type="button">Unlock the full report for $21</button></p>
         <p class="note">Example output, not a real scan.</p>
       </div>
     </div>
@@ -1135,8 +1139,8 @@
       "Opening the site",
       "Reading the homepage scripts",
       "Checking the page code for secrets",
-      
-      
+
+
       "Checking mail settings",
       "Checking public blocklists",
       "Preparing your grade"
@@ -1153,42 +1157,42 @@
       document.getElementById("bar").style.width = Math.round((active / checkSteps.length) * 100) + "%";
     }
     let run = 0;
-async function runScan(url) {
-  const mine = ++run, note = document.getElementById("checking-url");
-  clearScanTimers(); overlay.classList.add("show");
-  document.getElementById("result-view").classList.add("hide");
-  document.getElementById("loader").classList.add("show");
-  note.textContent = "Checking " + url; renderSteps(0);
-  checkSteps.slice(1).forEach((_, i) => scanTimer.push(setTimeout(() => renderSteps(i + 1), 2500 * (i + 1))));
-  try {
-    let owner = localStorage.getItem("owner");
-    if (!owner) { owner = crypto.randomUUID(); localStorage.setItem("owner", owner); }
-    const data = await (await fetch("/api/scan", { method: "POST", body: JSON.stringify({ url, owner }) })).json();
-    if (mine !== run) return;
-    if (data.error) throw new Error(data.error);
-    location.href = "/report?id=" + data.id + "&key=" + data.key;
-  } catch (e) {
-    if (mine !== run) return;
-    clearScanTimers(); note.textContent = e.message + " Close this box and try again.";
-  }
-}
-function bindScan(id) {
-  document.getElementById(id).addEventListener("submit", (e) => {
-    e.preventDefault();
-    const url = e.target.url.value.trim();
-    if (url) runScan(url); else e.target.url.focus();
-  });
-}
-bindScan("hero-scan"); bindScan("bottom-scan");
-document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
-  const input = document.querySelector("#hero-scan input");
-  input.scrollIntoView({ block: "center" }); input.focus({ preventScroll: true });
-}));
-const close = () => { run++; clearScanTimers(); overlay.classList.remove("show"); };
-document.getElementById("close").addEventListener("click", close);
-overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+    async function runScan(url) {
+      const mine = ++run, note = document.getElementById("checking-url");
+      clearScanTimers(); overlay.classList.add("show");
+      document.getElementById("result-view").classList.add("hide");
+      document.getElementById("loader").classList.add("show");
+      note.textContent = "Checking " + url; renderSteps(0);
+      checkSteps.slice(1).forEach((_, i) => scanTimer.push(setTimeout(() => renderSteps(i + 1), 2500 * (i + 1))));
+      try {
+        let owner = localStorage.getItem("owner");
+        if (!owner) { owner = crypto.randomUUID(); localStorage.setItem("owner", owner); }
+        const data = await (await fetch("/api/scan", { method: "POST", body: JSON.stringify({ url, owner }) })).json();
+        if (mine !== run) return;
+        if (data.error) throw new Error(data.error);
+        location.href = "/report?id=" + data.id + "&key=" + data.key;
+      } catch (e) {
+        if (mine !== run) return;
+        clearScanTimers(); note.textContent = e.message + " Close this box and try again.";
+      }
+    }
+    function bindScan(id) {
+      document.getElementById(id).addEventListener("submit", (e) => {
+        e.preventDefault();
+        const url = e.target.url.value.trim();
+        if (url) runScan(url); else e.target.url.focus();
+      });
+    }
+    bindScan("hero-scan"); bindScan("bottom-scan");
+    document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
+      const input = document.querySelector("#hero-scan input");
+      input.scrollIntoView({ block: "center" }); input.focus({ preventScroll: true });
+    }));
+    const close = () => { run++; clearScanTimers(); overlay.classList.remove("show"); };
+    document.getElementById("close").addEventListener("click", close);
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
 
-const head = document.getElementById("head");
+    const head = document.getElementById("head");
     const eyes = document.querySelectorAll(".eye");
     window.addEventListener("mousemove", (e) => {
       const box = head.getBoundingClientRect();

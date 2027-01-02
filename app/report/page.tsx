@@ -80,7 +80,7 @@ export default function Home() {
           )}
           {r.verified && !r.paid && r.count > 0 && <label className="block"><input type="checkbox" checked={news} onChange={(e) => setNews(e.target.checked)} /> Also email me product news</label>}
           {r.verified && !r.paid && r.count > 0 && <p>Your report link will be emailed to the address you pay with.</p>}
-          {r.verified && !r.paid && r.count > 0 && <button className={btn} disabled={busy} onClick={() => act("checkout")}>Unlock every finding and fix: $29</button>}
+          {r.verified && !r.paid && r.count > 0 && <button className={btn} disabled={busy} onClick={() => act("checkout")}>Unlock every finding and fix: $21 founding price</button>}
           {r.paid && (
             <>
               <p>Bookmark this page. The link is your report, so keep it private.</p>
