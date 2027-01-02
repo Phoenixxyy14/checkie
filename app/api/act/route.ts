@@ -17,9 +17,9 @@ export async function POST(req: Request) {
       return Response.json({ id: s.id, key: s.report_key });
     }
     if (action === "checkout" && s.verified_at && !s.paid_at) {
-      const polar = createPolar({ accessToken: process.env.POLAR_ACCESS_TOKEN!, environment: process.env.POLAR_SERVER === "production" ? "production" : "sandbox" });
+      const polar = createPolar({ accessToken: process.env.POLAR_ACCESS_TOKEN!.replace(/["'\s]/g, ""), environment: "production" });
       const back = `${new URL(req.url).origin}/report?id=${s.id}&key=${s.report_key}&paid=1`;
-      const checkout = await polar.checkouts.create({ products: [process.env.POLAR_PRODUCT_ID!], success_url: back, metadata: { scanId: s.id, news: !!news } });
+      const checkout = await polar.checkouts.create({ products: [process.env.POLAR_PRODUCT_ID!.replace(/["'\s]/g, "")], success_url: back, metadata: { scanId: s.id, news: !!news } });
       return Response.json({ redirect: checkout.url });
     }
     if (action === "rescan" && s.paid_at) {
