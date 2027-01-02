@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     }
     if (action === "checkout" && s.verified_at && !s.paid_at) {
       const polar = createPolar({ accessToken: process.env.POLAR_ACCESS_TOKEN!, environment: process.env.POLAR_SERVER === "production" ? "production" : "sandbox" });
-      const back = `${new URL(req.url).origin}/?id=${s.id}&key=${s.report_key}&paid=1`;
+      const back = `${new URL(req.url).origin}/report?id=${s.id}&key=${s.report_key}&paid=1`;
       const checkout = await polar.checkouts.create({ products: [process.env.POLAR_PRODUCT_ID!], success_url: back, metadata: { scanId: s.id, news: !!news } });
       return Response.json({ redirect: checkout.url });
     }

@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checkie | See what your site is exposing</title>
+  <style>
+    @font-face {
+      font-family: "Pixelify Sans";
+      src: url("file:///usr/share/fonts/truetype/sand-box/google/Pixelify Sans/PixelifySans-VariableFont_wght.ttf");
+    }
+
+    @font-face {
+      font-family: "Press Start 2P";
+      src: url("file:///usr/share/fonts/truetype/sand-box/google/Press Start 2P/PressStart2P-Regular.ttf");
+    }
+
+    :root {
+      --ink: #111;
+      --muted: #5c5c5c;
+      --line: #e6e6e6;
+      --paper: #fbfbfb;
+      --card: #fff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      background-image: radial-gradient(#e4e4e4 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 40px;
+      background: rgba(251, 251, 251, 0.88);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-size: 20px;
+    }
+
+    .mini {
+      width: 22px;
+      height: 22px;
+      background: #111;
+      position: relative;
+    }
+
+    .mini::before,
+    .mini::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      width: 5px;
+      height: 5px;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    .mini::before {
+      left: 4px;
+    }
+
+    .mini::after {
+      right: 4px;
+    }
+
+    nav {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    nav a {
+      padding: 8px 12px;
+      color: #333;
+      font-size: 14px;
+    }
+
+    .btn {
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      background: #111;
+      color: #fff;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .btn.ghost {
+      background: #fff;
+      color: #111;
+      border: 1px solid #ddd;
+    }
+
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 72px 28px 28px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 30px;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 68px;
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+      margin: 0 0 18px;
+      font-weight: 700;
+    }
+
+    h1 span {
+      color: #9a9a9a;
+    }
+
+    .lead {
+      font-size: 20px;
+      line-height: 1.45;
+      color: #444;
+      max-width: 560px;
+      margin: 0 0 26px;
+    }
+
+    form.scan {
+      display: flex;
+      gap: 8px;
+      max-width: 560px;
+    }
+
+    form.scan input {
+      flex: 1;
+      border: 1px solid #d8d8d8;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 16px;
+      background: #fff;
+    }
+
+    .fine {
+      margin-top: 12px;
+      color: #777;
+      font-size: 14px;
+    }
+
+    .stage {
+      display: flex;
+      justify-content: center;
+    }
+
+    .character {
+      position: relative;
+      width: 280px;
+      height: 360px;
+    }
+
+    .head {
+      position: absolute;
+      left: 20px;
+      top: 0;
+      width: 230px;
+      height: 230px;
+      background: #fff;
+      border: 3px solid #111;
+      box-shadow: 10px 10px 0 #111;
+    }
+
+    .glasses {
+      position: absolute;
+      left: 22px;
+      top: 74px;
+      width: 186px;
+      height: 76px;
+    }
+
+    .lens {
+      position: absolute;
+      top: 0;
+      width: 76px;
+      height: 76px;
+      border: 5px solid #111;
+      border-radius: 50%;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .lens.left {
+      left: 0;
+    }
+
+    .lens.right {
+      right: 0;
+    }
+
+    .bridge {
+      position: absolute;
+      left: 70px;
+      top: 34px;
+      width: 46px;
+      height: 5px;
+      background: #111;
+    }
+
+    .arm {
+      position: absolute;
+      top: 32px;
+      width: 18px;
+      height: 5px;
+      background: #111;
+    }
+
+    .arm.left {
+      left: -16px;
+    }
+
+    .arm.right {
+      right: -16px;
+    }
+
+    .eye {
+      position: absolute;
+      width: 22px;
+      height: 30px;
+      background: #111;
+      border-radius: 12px;
+      left: 27px;
+      top: 22px;
+    }
+
+    .eye::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: #fff;
+      border-radius: 50%;
+      left: 5px;
+      top: 6px;
+    }
+
+    .mouth {
+      position: absolute;
+      left: 88px;
+      top: 172px;
+      width: 52px;
+      height: 8px;
+      background: #111;
+    }
+
+    .mouth::before,
+    .mouth::after {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #111;
+      top: -6px;
+    }
+
+    .mouth::before {
+      left: -6px;
+    }
+
+    .mouth::after {
+      right: -6px;
+    }
+
+    .neck {
+      position: absolute;
+      left: 112px;
+      top: 230px;
+      width: 48px;
+      height: 22px;
+      background: #fff;
+      border-left: 3px solid #111;
+      border-right: 3px solid #111;
+    }
+
+    .body {
+      position: absolute;
+      left: 52px;
+      top: 252px;
+      width: 168px;
+      height: 84px;
+      background: #fff;
+      border: 3px solid #111;
+      box-shadow: 8px 8px 0 #111;
+    }
+
+    .head.blink .eye {
+      transform: scaleY(0.12) !important;
+    }
+
+    .trust {
+      padding: 28px 0 10px;
+      overflow: hidden;
+    }
+
+    .trust p {
+      text-align: center;
+      letter-spacing: 0.16em;
+      font-size: 12px;
+      color: #666;
+      margin: 0 0 16px;
+    }
+
+    .marquee {
+      display: flex;
+      width: max-content;
+      animation: slide 28s linear infinite;
+      gap: 42px;
+      padding: 8px 0 18px;
+    }
+
+    .marquee span {
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+      color: #222;
+      white-space: nowrap;
+    }
+
+    @keyframes slide {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    .rule {
+      max-width: 980px;
+      margin: 28px auto;
+      border: 0;
+      border-top: 1px solid var(--line);
+      position: relative;
+    }
+
+    .rule::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -5px;
+      width: 10px;
+      height: 10px;
+      background: #111;
+      transform: translateX(-50%);
+    }
+
+    section.block {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 56px 28px;
+    }
+
+    h2 {
+      font-size: 46px;
+      letter-spacing: -0.045em;
+      margin: 0 0 14px;
+      line-height: 1.05;
+    }
+
+    .sub {
+      color: #555;
+      font-size: 18px;
+      line-height: 1.5;
+      max-width: 680px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+      align-items: center;
+      margin-top: 32px;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 18px;
+      padding: 22px;
+      min-height: 240px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 22px;
+      letter-spacing: -0.03em;
+    }
+
+    .fake {
+      background: #111;
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      font-family: ui-monospace, monospace;
+      font-size: 14px;
+    }
+
+    .arrow {
+      font-size: 28px;
+      color: #999;
+    }
+
+    .gradebox {
+      border: 1px solid #eee;
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .grade {
+      font-family: "Press Start 2P", monospace;
+      font-size: 28px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 28px;
+      margin-top: 28px;
+    }
+
+    .tablist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tablist button {
+      text-align: left;
+      border: 0;
+      background: transparent;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+      color: #444;
+    }
+
+    .tablist button.on {
+      background: #f0f0f0;
+      color: #111;
+      font-weight: 650;
+    }
+
+    .tabpane {
+      background: #f4f4f4;
+      border-radius: 22px;
+      padding: 26px;
+      min-height: 280px;
+    }
+
+    .tabpane h3 {
+      margin-top: 0;
+      font-size: 26px;
+      letter-spacing: -0.03em;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .chips span {
+      background: #111;
+      color: #fff;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, monospace;
+      font-size: 13px;
+    }
+
+    .why {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 28px;
+    }
+
+    .why article {
+      background: #fff;
+      border: 1px solid #e7e7e7;
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .why h3 {
+      margin: 0 0 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 26px;
+      background: #fff;
+      border: 1px solid #e6e6e6;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 14px 16px;
+      border-bottom: 1px solid #eee;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f6f6f6;
+      font-size: 14px;
+    }
+
+    td:nth-child(2),
+    th:nth-child(2) {
+      color: #666;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .cards article {
+      background: #fff;
+      border: 1px solid #e6e6e6;
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .cards h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .note {
+      color: #777;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .price {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 26px;
+    }
+
+    .price article {
+      background: #fff;
+      border: 1px solid #e4e4e4;
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .price .amt {
+      font-size: 40px;
+      letter-spacing: -0.04em;
+      margin: 8px 0;
+    }
+
+    .price ul {
+      padding-left: 18px;
+      color: #333;
+      line-height: 1.7;
+    }
+
+    details {
+      border-bottom: 1px solid #e6e6e6;
+      padding: 16px 0;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 600;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      font-weight: 400;
+    }
+
+    details[open] summary::after {
+      content: "–";
+    }
+
+    details p {
+      color: #444;
+      line-height: 1.5;
+    }
+
+    .cta {
+      text-align: center;
+      padding: 70px 20px 40px;
+    }
+
+    footer {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 30px 28px 50px;
+      display: flex;
+      justify-content: space-between;
+      color: #666;
+      font-size: 14px;
+      border-top: 1px solid #eee;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 20px;
+    }
+
+    .overlay.show {
+      display: flex;
+    }
+
+    .modal {
+      width: min(520px, 100%);
+      background: #fff;
+      border-radius: 20px;
+      padding: 26px;
+      position: relative;
+    }
+
+    .modal h2 {
+      font-size: 32px;
+    }
+
+    .close {
+      position: absolute;
+      right: 14px;
+      top: 12px;
+      border: 0;
+      background: transparent;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .locked {
+      margin-top: 12px;
+      background: #f5f5f5;
+      border-radius: 12px;
+      padding: 12px;
+      color: #444;
+    }
+
+    .loader {
+      display: none;
+    }
+
+    .loader.show {
+      display: block;
+    }
+
+    .result-view.hide {
+      display: none;
+    }
+
+    .bar {
+      height: 8px;
+      background: #eee;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 16px 0 14px;
+    }
+
+    .bar>i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: #111;
+      transition: width 280ms linear;
+    }
+
+    .steps {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .steps li {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 0;
+      color: #999;
+      font-size: 15px;
+    }
+
+    .steps li.done {
+      color: #111;
+    }
+
+    .steps li.now {
+      color: #111;
+      font-weight: 650;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+      flex: none;
+    }
+
+    .steps li.done .dot {
+      background: #111;
+      border-color: #111;
+    }
+
+    .steps li.now .dot {
+      border-color: #111;
+      animation: pulse 0.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      50% {
+        transform: scale(1.35);
+        background: #111;
+      }
+    }
+
+    .spin {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #ddd;
+      border-top-color: #111;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: -2px;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 860px) {
+
+      .hero,
+      .flow,
+      .tabs,
+      .why,
+      .cards,
+      .price {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 46px;
+      }
+
+      .arrow {
+        display: none;
+      }
+    }
+  </style>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans&family=Press+Start+2P&display=swap" rel="stylesheet">
+<meta name="scan-verify" content="c169b2f9e06b13ee5e5ee044c99b6b65">
+</head>
+
+<body>
+  <header>
+    <a class="brand" href="#top"><span class="mini"></span> Checkie</a>
+    <nav>
+      <a href="#how">How it works</a>
+      <a href="#checks">What we check</a>
+      <a href="#pricing">Pricing</a>
+      <button class="btn" type="button" data-open>Check my site</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1>See what your <span>site</span><br />is exposing<br />before people arrive</h1>
+        <p class="lead">Paste your product URL. Checkie looks at what your site already shows in public and gives you a
+          grade, plus the one thing to fix first.</p>
+        <form class="scan" id="hero-scan">
+          <input name="url" placeholder="yoursite.com" autocomplete="off" />
+          <button class="btn" type="submit">Check my site free</button>
+        </form>
+        <p class="fine">No account. No install. File and admin checks are free once you verify you own the site.</p>
+      </div>
+      <div class="stage">
+        <div class="character" id="character">
+          <div class="head" id="head">
+            <div class="glasses">
+              <div class="arm left"></div>
+              <div class="lens left">
+                <div class="eye"></div>
+              </div>
+              <div class="bridge"></div>
+              <div class="lens right">
+                <div class="eye"></div>
+              </div>
+              <div class="arm right"></div>
+            </div>
+            <div class="mouth"></div>
+          </div>
+          <div class="neck"></div>
+          <div class="body"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trust">
+      <p>WORKS ON SITES BUILT WITH</p>
+      <div class="marquee" id="marquee"></div>
+    </div>
+    <hr class="rule" />
+
+    <section class="block" id="how">
+      <h2>Paste a URL, and see the grade</h2>
+      <p class="sub">You enter the site. Checkie checks what is already public. You get a letter grade and the first
+        issue, in plain English.</p>
+      <div class="flow">
+        <div class="panel">
+          <h3>Paste your site</h3>
+          <div class="fake">yoursite.com<br /><br />Check my site free</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="panel">
+          <h3>Get the grade</h3>
+          <div class="gradebox">
+            <div class="grade">C</div>
+            <p>Fix this first: your homepage code includes what looks like an API key.</p>
+            <p class="note">Example result, not a real scan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <hr class="rule" />
+
+    <section class="block" id="checks">
+      <h2>One check, and the rest of the report</h2>
+      <div class="tabs">
+        <div class="tablist" id="tabs">
+          <button class="on" data-tab="secrets">Secrets in page code</button>
+          <button data-tab="files">Private files</button>
+          <button data-tab="admin">Open admin pages</button>
+          <button data-tab="mail">Mail spoofing</button>
+          <button data-tab="block">Blocklists</button>
+          <button data-tab="headers">Headers, HTTPS, cookies</button>
+        </div>
+        <div class="tabpane" id="pane"></div>
+      </div>
+    </section>
+    <hr class="rule" />
+
+    <section class="block" id="why">
+      <h2>Why a working site can still be exposed</h2>
+      <p class="sub">Clicking around your own site tells you that it works. It does not show you what a stranger, or a
+        bot, can already read.</p>
+      <div class="why">
+        <article>
+          <h3>The page can look finished</h3>
+          <p>A key in the JavaScript, a public .env file, or an admin page without a login does not stop the homepage
+            from loading.</p>
+        </article>
+        <article>
+          <h3>Launch is when more people arrive</h3>
+          <p>The useful moment is before you share the link widely, while a fix is still small.</p>
+        </article>
+        <article>
+          <h3>The free result tells you where to start</h3>
+          <p>You get the grade and the single most important issue, without creating an account.</p>
+        </article>
+        <article>
+          <h3>The full report tells you how to fix it</h3>
+          <p>Every finding is ranked, with where it was found, why it matters, and a plain-English fix. $29, paid once.
+          </p>
+        </article>
+      </div>
+    </section>
+    <hr class="rule" />
+
+    <section class="block" id="compare">
+      <h2>What you see yourself, and what Checkie checks</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Check</th>
+            <th>Looking at your own site</th>
+            <th>Checkie</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Homepage loads</td>
+            <td>Yes, you can see that</td>
+            <td>Yes, and it looks past that</td>
+          </tr>
+          <tr>
+            <td>Secrets in public page code</td>
+            <td>Easy to miss</td>
+            <td>Checked</td>
+          </tr>
+          <tr>
+            <td>Private files such as .env or .git</td>
+            <td>Not visible while clicking around</td>
+            <td>Reports whether the file can be reached</td>
+          </tr>
+          <tr>
+            <td>Admin pages without a login</td>
+            <td>Easy to miss if you never open them</td>
+            <td>Checked</td>
+          </tr>
+          <tr>
+            <td>Mail spoofing via SPF, DKIM, DMARC</td>
+            <td>Not on the page</td>
+            <td>Checked</td>
+          </tr>
+          <tr>
+            <td>Public blocklist status</td>
+            <td>Not on the page</td>
+            <td>Checked</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">Checkie is a public check of a site its owner submits. It is not a penetration test.</p>
+    </section>
+    <hr class="rule" />
+
+    <section class="block">
+      <h2>What the report looks like</h2>
+      <p class="sub">These are example findings, not customer reviews. Checkie does not have public customer quotes yet.
+      </p>
+      <div class="cards">
+        <article>
+          <h3>Grade and first issue</h3>
+          <p>The free result shows the letter grade and the one thing to fix first.</p>
+        </article>
+        <article>
+          <h3>Every finding, ranked</h3>
+          <p>The full report lists each finding, where it was found, why it matters, and the fix.</p>
+        </article>
+        <article>
+          <h3>Re-check after you fix it</h3>
+          <p>Run the check again and see whether the grade moved.</p>
+        </article>
+      </div>
+    </section>
+    <hr class="rule" />
+
+    <section class="block" id="pricing">
+      <h2>Free grade. Full report for $29.</h2>
+      <div class="price">
+        <article>
+          <h3>Free check</h3>
+          <div class="amt">$0</div>
+          <ul>
+            <li>Letter grade from A to F</li>
+            <li>The most important issue, in plain English</li>
+            <li>Why it matters</li>
+            <li>How many findings stay locked</li>
+          </ul>
+        </article>
+        <article>
+          <h3>Launch Report</h3>
+          <div class="amt">$29 <span style="font-size:16px;color:#666">once</span></div>
+          <ul>
+            <li>Every finding, ranked by urgency</li>
+            <li>Where it was found, and why it matters</li>
+            <li>A plain-English fix for each one</li>
+            <li>What came back clean</li>
+            <li>A re-check after you fix things</li>
+          </ul>
+          <button class="btn" type="button" data-open>See an example report</button>
+        </article>
+      </div>
+    </section>
+    <hr class="rule" />
+
+    <section class="block" id="faq">
+      <h2>FAQ</h2>
+      <details open>
+        <summary>What is Checkie?</summary>
+        <p>A free public check for a site you submit. You get a grade and the most important issue. The full report
+          unlocks the rest.</p>
+      </details>
+      <details>
+        <summary>What does Checkie check?</summary>
+        <p>Secrets in public page code, private files that can be reached, admin pages without a login, mail spoofing
+          settings, and public blocklist status. A verified check can also look at security headers, HTTPS, and cookies.
+        </p>
+      </details>
+      <details>
+        <summary>What sites does it work on?</summary>
+        <p>Public websites you own or are allowed to check, including sites built with Next.js, Vercel, Lovable, Bolt,
+          Cursor, v0, Replit, Supabase, Webflow, and Framer. It rejects private and internal addresses.</p>
+      </details>
+      <details>
+        <summary>Do I need an account?</summary>
+        <p>No. Paste a URL and run the free check.</p>
+      </details>
+      <details>
+        <summary>What does the $29 report include?</summary>
+        <p>Every finding ranked by urgency, where it was found, why it matters, the fix, what came back clean, and a
+          re-check.</p>
+      </details>
+      <details>
+        <summary>Is this a penetration test?</summary>
+        <p>No. It only looks at what the submitted site already shows in public.</p>
+      </details>
+      <details>
+        <summary>Do you store the contents of private files?</summary>
+        <p>No. If a private file is reachable, the report says it can be reached. It does not store the contents.</p>
+      </details>
+    </section>
+
+    <div class="cta">
+      <h2>Check your site before someone else finds the problem</h2>
+      <form class="scan" id="bottom-scan" style="margin: 22px auto 0; justify-content: center;">
+        <input name="url" placeholder="yoursite.com" autocomplete="off" />
+        <button class="btn" type="submit">Check my site free</button>
+      </form>
+    </div>
+  </main>
+
+  <footer>
+    <span>Checkie</span>
+    <span>Public launch safety check. Not a penetration test.</span>
+  </footer>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <button class="close" type="button" id="close" aria-label="Close">×</button>
+      <div class="loader" id="loader">
+        <p class="fine" id="checking-url">Checking yoursite.com</p>
+        <h2><span class="spin"></span>Checking your site</h2>
+        <p>Please wait. This can take a little time while Checkie looks through what the site shows in public.</p>
+        <div class="bar"><i id="bar"></i></div>
+        <ul class="steps" id="steps"></ul>
+        <p class="note">Keep this tab open.</p>
+      </div>
+      <div class="result-view" id="result-view">
+        <p class="fine" id="scanned">Example result for yoursite.com</p>
+        <h2 id="modal-title">Grade C</h2>
+        <p>Fix this first: your homepage code includes what looks like an API key.</p>
+        <p>Why it matters: anyone who opens your page can read it.</p>
+        <div class="locked">3 more findings are in the full report.</div>
+        <p style="margin-top:16px"><button class="btn" type="button">Unlock the full report for $29</button></p>
+        <p class="note">Example output, not a real scan.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const names = ["Next.js", "Vercel", "Lovable", "Bolt", "Cursor", "v0", "Replit", "Supabase", "Webflow", "Framer"];
+    const track = document.getElementById("marquee");
+    track.innerHTML = names.concat(names).map(n => `<span>${n}</span>`).join("");
+
+    const panes = {
+      secrets: ["Secrets in your public page code", "API keys and tokens sometimes ship in the JavaScript every visitor downloads. The feature still works, so you may never notice.", ["API key in homepage JavaScript", "Token in a public script"]],
+      files: ["Private files that can be reached", "After you verify the site is yours, Checkie checks this. Files such as .env or a public .git folder should stay private. Checkie reports whether the file can be reached, and does not store what is inside.", [".env reachable", ".git reachable"]],
+      admin: ["Admin or editor pages without a login", "After you verify the site is yours, Checkie checks this. An admin or editor page that opens without a login is public, even if nobody linked to it.", ["Admin page loads without login"]],
+      mail: ["Mail spoofing", "SPF and DMARC tell other mail servers whether a message really came from your domain. If they are missing, someone can send email pretending to be you.", ["SPF", "DMARC"]],
+      block: ["Public blocklist status", "If your domain is already on a public blocklist, visitors and mail providers may treat it as unsafe.", ["Blocklist status"]],
+      headers: ["Headers, HTTPS, and cookies", "After you verify that the site is yours, Checkie can also check security headers, HTTPS, and cookies. A missing Content Security Policy is one of those findings.", ["Content Security Policy", "HTTPS", "Cookies"]]
+    };
+    const pane = document.getElementById("pane");
+    function show(key) {
+      const [title, body, chips] = panes[key];
+      pane.innerHTML = `<h3>${title}</h3><p>${body}</p><div class="chips">${chips.map(c => `<span>${c}</span>`).join("")}</div>`;
+    }
+    show("secrets");
+    document.getElementById("tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      show(btn.dataset.tab);
+    });
+
+    const overlay = document.getElementById("overlay");
+    let scanTimer = [];
+    const checkSteps = [
+      "Opening the site",
+      "Reading the homepage scripts",
+      "Checking the page code for secrets",
+      
+      
+      "Checking mail settings",
+      "Checking public blocklists",
+      "Preparing your grade"
+    ];
+    function clearScanTimers() {
+      scanTimer.forEach(clearTimeout);
+      scanTimer = [];
+    }
+    function renderSteps(active) {
+      document.getElementById("steps").innerHTML = checkSteps.map((label, i) => {
+        const state = i < active ? "done" : i === active ? "now" : "";
+        return `<li class="${state}"><span class="dot"></span>${label}</li>`;
+      }).join("");
+      document.getElementById("bar").style.width = Math.round((active / checkSteps.length) * 100) + "%";
+    }
+    let run = 0;
+async function runScan(url) {
+  const mine = ++run, note = document.getElementById("checking-url");
+  clearScanTimers(); overlay.classList.add("show");
+  document.getElementById("result-view").classList.add("hide");
+  document.getElementById("loader").classList.add("show");
+  note.textContent = "Checking " + url; renderSteps(0);
+  checkSteps.slice(1).forEach((_, i) => scanTimer.push(setTimeout(() => renderSteps(i + 1), 2500 * (i + 1))));
+  try {
+    let owner = localStorage.getItem("owner");
+    if (!owner) { owner = crypto.randomUUID(); localStorage.setItem("owner", owner); }
+    const data = await (await fetch("/api/scan", { method: "POST", body: JSON.stringify({ url, owner }) })).json();
+    if (mine !== run) return;
+    if (data.error) throw new Error(data.error);
+    location.href = "/report?id=" + data.id + "&key=" + data.key;
+  } catch (e) {
+    if (mine !== run) return;
+    clearScanTimers(); note.textContent = e.message + " Close this box and try again.";
+  }
+}
+function bindScan(id) {
+  document.getElementById(id).addEventListener("submit", (e) => {
+    e.preventDefault();
+    const url = e.target.url.value.trim();
+    if (url) runScan(url); else e.target.url.focus();
+  });
+}
+bindScan("hero-scan"); bindScan("bottom-scan");
+document.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
+  const input = document.querySelector("#hero-scan input");
+  input.scrollIntoView({ block: "center" }); input.focus({ preventScroll: true });
+}));
+const close = () => { run++; clearScanTimers(); overlay.classList.remove("show"); };
+document.getElementById("close").addEventListener("click", close);
+overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+
+const head = document.getElementById("head");
+    const eyes = document.querySelectorAll(".eye");
+    window.addEventListener("mousemove", (e) => {
+      const box = head.getBoundingClientRect();
+      const cx = box.left + box.width / 2;
+      const cy = box.top + box.height * 0.42;
+      const dx = e.clientX - cx, dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ox = (dx / dist) * Math.min(12, dist / 22);
+      const oy = (dy / dist) * Math.min(12, dist / 22);
+      eyes.forEach(eye => { if (!head.classList.contains("blink")) eye.style.transform = `translate(${ox}px, ${oy}px)`; });
+    });
+    function blink() {
+      head.classList.add("blink");
+      setTimeout(() => head.classList.remove("blink"), 140);
+      setTimeout(blink, 1800 + Math.random() * 2600);
+    }
+    setTimeout(blink, 1200);
+  </script>
+</body>
+
+</html>
