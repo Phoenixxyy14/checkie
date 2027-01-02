@@ -11,6 +11,7 @@ export async function POST(req: Request) {
     if (!s) return fail("Not found", 404);
     if (!(await ownsSite(s.url, s.verify_token))) return fail(`Code ${s.verify_token} was not found on ${s.url}. Check that this exact code is deployed there.`);
 
+    if (action === "verify" && s.verified_at) return Response.json({ id: s.id, key: s.report_key });
     if (action === "verify") {
       await db.from("scans").update({ ...(await runScan(s.url, true)), verified_at: new Date().toISOString() }).eq("id", s.id);
       return Response.json({ id: s.id, key: s.report_key });
